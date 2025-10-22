@@ -27,7 +27,6 @@
                 <button data-type="email" class="tab-btn flex-grow sm:flex-grow-0 py-2 px-4 rounded-lg font-medium text-sm sm:text-base bg-gray-700 text-gray-300 transition hover:bg-gray-600">Email</button>
                 <button data-type="sms" class="tab-btn flex-grow sm:flex-grow-0 py-2 px-4 rounded-lg font-medium text-sm sm:text-base bg-gray-700 text-gray-300 transition hover:bg-gray-600">SMS</button>
                 <button data-type="calendar" class="tab-btn flex-grow sm:flex-grow-0 py-2 px-4 rounded-lg font-medium text-sm sm:text-base bg-gray-700 text-gray-300 transition hover:bg-gray-600">Calendar</button>
-                <button data-type="history" class="tab-btn flex-grow sm:flex-grow-0 py-2 px-4 rounded-lg font-medium text-sm sm:text-base bg-gray-700 text-gray-300 transition hover:bg-gray-600">History</button>
             </div>
             
             <!-- Form -->
@@ -101,16 +100,6 @@
                     </div>
                 </div>
                 
-                <!-- History (Bookmarks) -->
-                <div id="history-form" class="form-container hidden space-y-4">
-                    <h2 class="text-xl font-bold text-white mb-3">Saved QR Codes</h2>
-                    <div id="history-list" class="max-h-64 overflow-y-auto space-y-3 pr-2">
-                        <!-- Saved items will be injected here by script.js -->
-                        <p class="text-gray-400">No saved QR codes yet.</p>
-                    </div>
-                </div>
-
-
                 <!-- Email Form -->
                 <div id="email-form" class="form-container hidden space-y-4">
                     <div>
@@ -187,9 +176,6 @@
             <div id="action-buttons" class="flex flex-wrap gap-3 justify-center">
                 <button id="downloadBtn" class="hidden py-2 px-5 bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 transition-colors">
                     Download PNG
-                </button>
-                <button id="saveBtn" class="hidden py-2 px-5 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition-colors">
-                    Save QR Code
                 </button>
             </div>
         </div>

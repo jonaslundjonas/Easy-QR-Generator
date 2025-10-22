@@ -4,79 +4,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const qrForm = document.getElementById('qr-form');
     const qrCodeContainer = document.getElementById('qrcode');
     const downloadBtn = document.getElementById('downloadBtn');
-    const saveBtn = document.getElementById('saveBtn');
-    const historyList = document.getElementById('history-list');
 
     let currentType = 'url'; // Default type
     let qrCodeInstance = null;
-    let currentQRData = null; // To store the data of the generated QR code
-    let history = [];
-
-    // --- 1. History Management ---
-
-    // Load history from localStorage
-    function loadHistory() {
-        const savedHistory = localStorage.getItem('qrHistory');
-        if (savedHistory) {
-            history = JSON.parse(savedHistory);
-        }
-        renderHistory();
-    }
-
-    // Save history to localStorage
-    function saveHistory() {
-        localStorage.setItem('qrHistory', JSON.stringify(history));
-    }
-
-    // Render history items in the UI
-    function renderHistory() {
-        historyList.innerHTML = ''; // Clear current list
-        if (history.length === 0) {
-            historyList.innerHTML = '<p class="text-gray-400">No saved QR codes yet.</p>';
-            return;
-        }
-
-        history.forEach((item, index) => {
-            const itemEl = document.createElement('div');
-            itemEl.className = 'bg-gray-700 p-3 rounded-lg flex justify-between items-center';
-
-            const textEl = document.createElement('span');
-            textEl.className = 'text-white text-sm truncate';
-            textEl.textContent = `${item.type.toUpperCase()}: ${item.data.substring(0, 30)}...`;
-
-            const buttonsEl = document.createElement('div');
-            buttonsEl.className = 'flex gap-2';
-
-            const loadBtn = document.createElement('button');
-            loadBtn.textContent = 'Load';
-            loadBtn.className = 'load-btn text-xs bg-blue-600 hover:bg-blue-700 text-white py-1 px-2 rounded';
-            loadBtn.dataset.index = index;
-
-            const deleteBtn = document.createElement('button');
-            deleteBtn.textContent = 'Delete';
-            deleteBtn.className = 'delete-btn text-xs bg-red-600 hover:bg-red-700 text-white py-1 px-2 rounded';
-            deleteBtn.dataset.index = index;
-
-            buttonsEl.appendChild(loadBtn);
-            buttonsEl.appendChild(deleteBtn);
-            itemEl.appendChild(textEl);
-            itemEl.appendChild(buttonsEl);
-            historyList.appendChild(itemEl);
-        });
-    }
-
-    // Add a new item to history
-    function addToHistory(type, data) {
-        // Avoid duplicates
-        if (!history.some(item => item.data === data)) {
-            history.unshift({ type, data, timestamp: new Date().toISOString() }); // Add to the beginning
-            if (history.length > 20) { // Keep history size manageable
-                history.pop();
-            }
-            saveHistory();
-            renderHistory();
-        }
-    }
 
     // --- Helper: Show Toast Notification ---
     function showToast(message, isError = false) {
@@ -249,7 +179,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function generateQRCode(text) {
         // Clear previous QR code
         qrCodeContainer.innerHTML = '';
-        currentQRData = null; // Reset current data
 
         // Create new QR code
         try {
@@ -263,46 +192,16 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             // Store the data and show action buttons
-            currentQRData = text;
             downloadBtn.classList.remove('hidden');
-            saveBtn.classList.remove('hidden');
 
         } catch (error) {
             console.error("QR Code generation failed:", error);
             qrCodeContainer.innerHTML = '<span class="text-red-500 text-center">Error generating code. Input may be too long.</span>';
             downloadBtn.classList.add('hidden');
-            saveBtn.classList.add('hidden');
         }
     }
 
     // --- 5. Action Buttons Logic ---
-
-    // Save button
-    saveBtn.addEventListener('click', () => {
-        if (currentQRData) {
-            addToHistory(currentType, currentQRData);
-            // Optional: Give user feedback
-            saveBtn.textContent = 'Saved!';
-            setTimeout(() => { saveBtn.textContent = 'Save QR Code'; }, 1500);
-        }
-    });
-
-    // History list buttons (Load/Delete)
-    historyList.addEventListener('click', (e) => {
-        if (e.target.classList.contains('delete-btn')) {
-            const index = e.target.dataset.index;
-            history.splice(index, 1);
-            saveHistory();
-            renderHistory();
-        }
-        if (e.target.classList.contains('load-btn')) {
-            const index = e.target.dataset.index;
-            const item = history[index];
-            // This is a simple load, it just regenerates the QR code
-            generateQRCode(item.data);
-            // More complex loading could pre-fill the form, but that's a larger refactor
-        }
-    });
 
     // Download button
     downloadBtn.addEventListener('click', () => {
@@ -359,5 +258,4 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- 6. Initial Setup ---
     // Trigger a click on the default tab to set the initial state
     document.querySelector('.tab-btn[data-type="url"]').click();
-    loadHistory();
 });
