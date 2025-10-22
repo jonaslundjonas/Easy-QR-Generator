@@ -8,18 +8,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 2. QR Code Generation Library (qrcode.js) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <style>
-        /* Custom style for the Inter font */
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-        /* Style for the active tab */
-        .tab-btn.active {
-            background-color: #2563EB; /* blue-600 */
-            color: white;
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body class="bg-gray-900 flex items-center justify-center min-h-screen p-4 sm:p-6 md:p-8">
 
@@ -35,7 +24,10 @@
                 <button data-type="text" class="tab-btn flex-grow sm:flex-grow-0 py-2 px-4 rounded-lg font-medium text-sm sm:text-base bg-gray-700 text-gray-300 transition hover:bg-gray-600">Text</button>
                 <button data-type="wifi" class="tab-btn flex-grow sm:flex-grow-0 py-2 px-4 rounded-lg font-medium text-sm sm:text-base bg-gray-700 text-gray-300 transition hover:bg-gray-600">Wi-Fi</button>
                 <button data-type="vcard" class="tab-btn flex-grow sm:flex-grow-0 py-2 px-4 rounded-lg font-medium text-sm sm:text-base bg-gray-700 text-gray-300 transition hover:bg-gray-600">vCard</button>
-                <button data-type="bookmark" class="tab-btn flex-grow sm:flex-grow-0 py-2 px-4 rounded-lg font-medium text-sm sm:text-base bg-gray-700 text-gray-300 transition hover:bg-gray-600">Bookmark</button>
+                <button data-type="email" class="tab-btn flex-grow sm:flex-grow-0 py-2 px-4 rounded-lg font-medium text-sm sm:text-base bg-gray-700 text-gray-300 transition hover:bg-gray-600">Email</button>
+                <button data-type="sms" class="tab-btn flex-grow sm:flex-grow-0 py-2 px-4 rounded-lg font-medium text-sm sm:text-base bg-gray-700 text-gray-300 transition hover:bg-gray-600">SMS</button>
+                <button data-type="calendar" class="tab-btn flex-grow sm:flex-grow-0 py-2 px-4 rounded-lg font-medium text-sm sm:text-base bg-gray-700 text-gray-300 transition hover:bg-gray-600">Calendar</button>
+                <button data-type="history" class="tab-btn flex-grow sm:flex-grow-0 py-2 px-4 rounded-lg font-medium text-sm sm:text-base bg-gray-700 text-gray-300 transition hover:bg-gray-600">History</button>
             </div>
             
             <!-- Form -->
@@ -109,15 +101,67 @@
                     </div>
                 </div>
                 
-                <!-- Bookmark Form -->
-                <div id="bookmark-form" class="form-container hidden space-y-4">
+                <!-- History (Bookmarks) -->
+                <div id="history-form" class="form-container hidden space-y-4">
+                    <h2 class="text-xl font-bold text-white mb-3">Saved QR Codes</h2>
+                    <div id="history-list" class="max-h-64 overflow-y-auto space-y-3 pr-2">
+                        <!-- Saved items will be injected here by script.js -->
+                        <p class="text-gray-400">No saved QR codes yet.</p>
+                    </div>
+                </div>
+
+
+                <!-- Email Form -->
+                <div id="email-form" class="form-container hidden space-y-4">
                     <div>
-                        <label class="block text-sm font-medium text-gray-300 mb-1">URL</label>
-                        <input type="url" id="bookmark-url" placeholder="https://www.example.com" required class="w-full p-3 border border-gray-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-gray-700 text-white placeholder-gray-400">
+                        <label class="block text-sm font-medium text-gray-300 mb-1">Recipient Email</label>
+                        <input type="email" id="email-to" placeholder="recipient@example.com" required class="w-full p-3 border border-gray-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-gray-700 text-white placeholder-gray-400">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-300 mb-1">Bookmark Title</label>
-                        <input type="text" id="bookmark-title" placeholder="My Favorite Site" required class="w-full p-3 border border-gray-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-gray-700 text-white placeholder-gray-400">
+                        <label class="block text-sm font-medium text-gray-300 mb-1">Subject</label>
+                        <input type="text" id="email-subject" placeholder="Email Subject" class="w-full p-3 border border-gray-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-gray-700 text-white placeholder-gray-400">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1">Message</label>
+                        <textarea id="email-body" rows="3" placeholder="Your message..." class="w-full p-3 border border-gray-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-gray-700 text-white placeholder-gray-400"></textarea>
+                    </div>
+                </div>
+
+                <!-- SMS Form -->
+                <div id="sms-form" class="form-container hidden space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1">Phone Number</label>
+                        <input type="tel" id="sms-to" placeholder="+11234567890" required class="w-full p-3 border border-gray-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-gray-700 text-white placeholder-gray-400">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1">Message</label>
+                        <textarea id="sms-body" rows="3" placeholder="Your SMS message..." class="w-full p-3 border border-gray-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-gray-700 text-white placeholder-gray-400"></textarea>
+                    </div>
+                </div>
+
+                <!-- Calendar Form -->
+                <div id="calendar-form" class="form-container hidden space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1">Event Title</label>
+                        <input type="text" id="cal-title" placeholder="Meeting with Team" required class="w-full p-3 border border-gray-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-gray-700 text-white placeholder-gray-400">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Start Time</label>
+                            <input type="datetime-local" id="cal-start" required class="w-full p-3 border border-gray-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-gray-700 text-white placeholder-gray-400">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">End Time</label>
+                            <input type="datetime-local" id="cal-end" required class="w-full p-3 border border-gray-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-gray-700 text-white placeholder-gray-400">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1">Location</label>
+                        <input type="text" id="cal-location" placeholder="Conference Room 1" class="w-full p-3 border border-gray-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-gray-700 text-white placeholder-gray-400">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1">Description</label>
+                        <textarea id="cal-desc" rows="2" placeholder="Discuss project milestones." class="w-full p-3 border border-gray-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-gray-700 text-white placeholder-gray-400"></textarea>
                     </div>
                 </div>
 
@@ -139,210 +183,17 @@
                 <span class="text-gray-500 text-center">Your QR Code will appear here</span>
             </div>
 
-            <!-- Download Button -->
-            <button id="downloadBtn" class="hidden py-2 px-5 bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 transition-colors">
-                Download PNG
-            </button>
+            <!-- Action Buttons -->
+            <div id="action-buttons" class="flex flex-wrap gap-3 justify-center">
+                <button id="downloadBtn" class="hidden py-2 px-5 bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 transition-colors">
+                    Download PNG
+                </button>
+                <button id="saveBtn" class="hidden py-2 px-5 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition-colors">
+                    Save QR Code
+                </button>
+            </div>
         </div>
     </div>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const tabs = document.querySelectorAll('.tab-btn');
-            const formContainers = document.querySelectorAll('.form-container');
-            const qrForm = document.getElementById('qr-form');
-            const qrCodeContainer = document.getElementById('qrcode');
-            const downloadBtn = document.getElementById('downloadBtn');
-            
-            let currentType = 'url'; // Default type
-            let qrCodeInstance = null;
-
-            // --- 1. Tab Switching Logic ---
-            tabs.forEach(tab => {
-                tab.addEventListener('click', (e) => {
-                    // Update current type
-                    currentType = e.target.dataset.type;
-
-                    // Update tab visual state
-                    tabs.forEach(t => t.classList.remove('active'));
-                    e.target.classList.add('active');
-
-                    // Show/Hide form containers
-                    formContainers.forEach(container => {
-                        if (container.id === `${currentType}-form`) {
-                            container.classList.remove('hidden');
-                            // Set/remove 'required' attribute on inputs for HTML5 validation
-                            container.querySelectorAll('input, textarea').forEach(input => {
-                                // Specific check for optional fields like wifi password
-                                if (input.id !== 'wifi-pass' && input.id.startsWith('vcard-') && input.id !== 'vcard-name') {
-                                     // vCard fields (except name) and wifi pass are optional
-                                } else {
-                                    input.required = true;
-                                }
-                            });
-                        } else {
-                            container.classList.add('hidden');
-                            // Remove 'required' from hidden inputs to allow form submission
-                            container.querySelectorAll('input, textarea').forEach(input => {
-                                input.required = false;
-                            });
-                        }
-                    });
-                });
-            });
-
-            // --- 2. Form Submission & QR Generation ---
-            qrForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                
-                const dataString = getdataString();
-                
-                if (dataString) {
-                    generateQRCode(dataString);
-                }
-            });
-
-            // --- 3. Get Data String based on Type ---
-            function getdataString() {
-                switch (currentType) {
-                    case 'url':
-                        let url = document.getElementById('url-input').value;
-                        if (!url.startsWith('http://') && !url.startsWith('https://')) {
-                            url = 'https://' + url;
-                        }
-                        return url;
-
-                    case 'text':
-                        return document.getElementById('text-input').value;
-
-                    case 'wifi':
-                        const ssid = document.getElementById('wifi-ssid').value;
-                        const pass = document.getElementById('wifi-pass').value;
-                        const enc = document.getElementById('wifi-enc').value;
-                        // Format: WIFI:T:<Encryption>;S:<SSID>;P:<Password>;;
-                        return `WIFI:T:${enc};S:${ssid};P:${pass};;`;
-
-                    case 'vcard':
-                        const name = document.getElementById('vcard-name').value;
-                        const title = document.getElementById('vcard-title').value;
-                        const company = document.getElementById('vcard-company').value;
-                        const email = document.getElementById('vcard-email').value;
-                        const phone = document.getElementById('vcard-phone').value;
-                        const cell = document.getElementById('vcard-cell').value;
-
-                        // Parse name into FN and N (First;Last)
-                        const nameParts = name.split(' ');
-                        const lastName = nameParts.pop() || '';
-                        const firstName = nameParts.join(' ');
-
-                        // Build vCard string dynamically to handle optional fields
-                        let vCardString = `BEGIN:VCARD
-VERSION:3.0
-N:${lastName};${firstName}
-FN:${name}`;
-                        
-                        if (company) vCardString += `\nORG:${company}`;
-                        if (title) vCardString += `\nTITLE:${title}`;
-                        if (phone) vCardString += `\nTEL;TYPE=WORK,VOICE:${phone}`;
-                        if (cell) vCardString += `\nTEL;TYPE=CELL,VOICE:${cell}`;
-                        if (email) vCardString += `\nEMAIL:${email}`;
-                        
-                        vCardString += `\nEND:VCARD`;
-                        return vCardString;
-
-                    case 'bookmark':
-                        const bookmarkUrl = document.getElementById('bookmark-url').value;
-                        const bookmarkTitle = document.getElementById('bookmark-title').value;
-                        // MEBKM format
-                        return `MEBKM:TITLE:${bookmarkTitle};URL:${bookmarkUrl};;`;
-                        
-                    default:
-                        return null;
-                }
-            }
-
-            // --- 4. Generate QR Code Visual ---
-            function generateQRCode(text) {
-                // Clear previous QR code
-                qrCodeContainer.innerHTML = '';
-                
-                // Create new QR code
-                try {
-                    qrCodeInstance = new QRCode(qrCodeContainer, {
-                        text: text,
-                        width: 256,
-                        height: 256,
-                        colorDark: "#000000",
-                        colorLight: "#ffffff",
-                        correctLevel: QRCode.CorrectLevel.H // High correction level
-                    });
-
-                    // Show download button
-                    downloadBtn.classList.remove('hidden');
-
-                } catch (error) {
-                    console.error("QR Code generation failed:", error);
-                    qrCodeContainer.innerHTML = '<span class="text-red-500 text-center">Error generating code. Input may be too long.</span>';
-                    downloadBtn.classList.add('hidden');
-                }
-            }
-            
-            // --- 5. Download Button Logic ---
-            downloadBtn.addEventListener('click', () => {
-                if (!qrCodeInstance) return;
-
-                // Find the generated <img> tag OR <canvas> tag
-                const sourceImg = qrCodeContainer.querySelector('img');
-                const sourceCanvas = qrCodeContainer.querySelector('canvas');
-
-                let sourceElement = null;
-                let sourceWidth = 0;
-                let sourceHeight = 0;
-
-                // The qrcode.js library generates both an img and a canvas.
-                // We can use either, but the canvas is the original source.
-                if (sourceCanvas) {
-                    sourceElement = sourceCanvas;
-                    sourceWidth = sourceCanvas.width;
-                    sourceHeight = sourceCanvas.height;
-                } else if (sourceImg) {
-                    sourceElement = sourceImg;
-                    sourceWidth = sourceImg.width;
-                    sourceHeight = sourceImg.height;
-                } else {
-                    console.error("Could not find QR code source.");
-                    return; // No QR code found
-                }
-
-                // --- Create a new canvas with a white frame (quiet zone) ---
-
-                const frameSize = 20; // 20px white border on all sides
-                const newCanvas = document.createElement('canvas');
-                newCanvas.width = sourceWidth + (frameSize * 2);
-                newCanvas.height = sourceHeight + (frameSize * 2);
-
-                const ctx = newCanvas.getContext('2d');
-
-                // 1. Fill the entire new canvas with white
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(0, 0, newCanvas.width, newCanvas.height);
-
-                // 2. Draw the existing QR code (from source canvas or img) onto the new canvas, offset by the frame
-                ctx.drawImage(sourceElement, frameSize, frameSize, sourceWidth, sourceHeight);
-
-                // 3. Create the download link from the new, framed canvas
-                const link = document.createElement('a');
-                link.href = newCanvas.toDataURL('image/png');
-                link.download = 'qrcode.png';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-            });
-
-            // --- 6. Initial Setup ---
-            // Trigger a click on the default tab to set the initial state
-            document.querySelector('.tab-btn[data-type="url"]').click();
-        });
-    </script>
+    <script src="script.js"></script>
 </body>
 </html>
