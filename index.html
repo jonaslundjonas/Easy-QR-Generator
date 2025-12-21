@@ -174,6 +174,7 @@
             const qrForm = document.getElementById('qr-form');
             const qrCodeContainer = document.getElementById('qrcode');
             const downloadBtn = document.getElementById('downloadBtn');
+            const generateBtn = document.getElementById('generateBtn');
             
             let currentType = 'url'; // Default type
             let qrCodeInstance = null;
@@ -187,6 +188,13 @@
                     // Update tab visual state
                     tabs.forEach(t => t.classList.remove('active'));
                     e.target.classList.add('active');
+
+                    // Update Button Text
+                    if (currentType === 'barcode') {
+                        generateBtn.textContent = 'Generate Barcode';
+                    } else {
+                        generateBtn.textContent = 'Generate QR Code';
+                    }
 
                     // Show/Hide form containers
                     formContainers.forEach(container => {
