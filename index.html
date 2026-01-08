@@ -3,11 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Easy QR Generator</title>
+    <title>Easy QR and Barcode Generator</title>
     <!-- 1. Tailwind CSS for styling -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 2. QR Code Generation Library (qrcode.js) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- 3. Barcode Generation Library (JsBarcode) -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
     <style>
         /* Custom style for the Inter font */
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
@@ -27,7 +29,7 @@
         
         <!-- === Left Panel: Controls & Inputs === -->
         <div class="w-full md:w-1/2 p-6 sm:p-8">
-            <h1 class="text-3xl font-bold text-white mb-6">Easy QR Generator</h1>
+            <h1 class="text-3xl font-bold text-white mb-6">Easy QR and Barcode Generator</h1>
             
             <!-- Tab Buttons -->
             <div class="flex flex-wrap gap-2 mb-6">
@@ -36,6 +38,7 @@
                 <button data-type="wifi" class="tab-btn flex-grow sm:flex-grow-0 py-2 px-4 rounded-lg font-medium text-sm sm:text-base bg-gray-700 text-gray-300 transition hover:bg-gray-600">Wi-Fi</button>
                 <button data-type="vcard" class="tab-btn flex-grow sm:flex-grow-0 py-2 px-4 rounded-lg font-medium text-sm sm:text-base bg-gray-700 text-gray-300 transition hover:bg-gray-600">vCard</button>
                 <button data-type="bookmark" class="tab-btn flex-grow sm:flex-grow-0 py-2 px-4 rounded-lg font-medium text-sm sm:text-base bg-gray-700 text-gray-300 transition hover:bg-gray-600">Bookmark</button>
+                <button data-type="barcode" class="tab-btn flex-grow sm:flex-grow-0 py-2 px-4 rounded-lg font-medium text-sm sm:text-base bg-gray-700 text-gray-300 transition hover:bg-gray-600">Barcode</button>
             </div>
             
             <!-- Form -->
@@ -121,6 +124,24 @@
                     </div>
                 </div>
 
+                <!-- Barcode Form -->
+                <div id="barcode-form" class="form-container hidden space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1">Format</label>
+                        <select id="barcode-format" class="w-full p-3 border border-gray-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-gray-700 text-white">
+                            <option value="upc">UPC (UPC-A)</option>
+                            <option value="ean13">EAN-13</option>
+                            <option value="ean8">EAN-8</option>
+                            <option value="code128">Code 128</option>
+                            <option value="code39">Code 39</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1">Code Value</label>
+                        <input type="text" id="barcode-value" placeholder="123456789012" required class="w-full p-3 border border-gray-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-gray-700 text-white placeholder-gray-400">
+                    </div>
+                </div>
+
                 <!-- Generate Button -->
                 <button type="submit" id="generateBtn" class="w-full py-3 px-6 bg-blue-600 text-white font-bold rounded-lg shadow-md hover:bg-blue-700 transition-colors text-lg">
                     Generate QR Code
@@ -136,7 +157,7 @@
             
             <!-- QR Code Display Area -->
             <div id="qrcode" class="w-64 h-64 bg-white border-4 border-gray-600 rounded-lg shadow-inner flex items-center justify-center p-4">
-                <span class="text-gray-500 text-center">Your QR Code will appear here</span>
+                <span class="text-gray-500 text-center">Your QR Code and Barcode will appear here</span>
             </div>
 
             <!-- Download Button -->
@@ -153,6 +174,7 @@
             const qrForm = document.getElementById('qr-form');
             const qrCodeContainer = document.getElementById('qrcode');
             const downloadBtn = document.getElementById('downloadBtn');
+            const generateBtn = document.getElementById('generateBtn');
             
             let currentType = 'url'; // Default type
             let qrCodeInstance = null;
@@ -166,6 +188,13 @@
                     // Update tab visual state
                     tabs.forEach(t => t.classList.remove('active'));
                     e.target.classList.add('active');
+
+                    // Update Button Text
+                    if (currentType === 'barcode') {
+                        generateBtn.textContent = 'Generate Barcode';
+                    } else {
+                        generateBtn.textContent = 'Generate QR Code';
+                    }
 
                     // Show/Hide form containers
                     formContainers.forEach(container => {
@@ -195,10 +224,13 @@
             qrForm.addEventListener('submit', (e) => {
                 e.preventDefault();
                 
-                const dataString = getdataString();
-                
-                if (dataString) {
-                    generateQRCode(dataString);
+                if (currentType === 'barcode') {
+                    generateBarcode();
+                } else {
+                    const dataString = getdataString();
+                    if (dataString) {
+                        generateQRCode(dataString);
+                    }
                 }
             });
 
@@ -261,7 +293,42 @@ FN:${name}`;
                 }
             }
 
-            // --- 4. Generate QR Code Visual ---
+            // --- 4. Generate Barcode Visual ---
+            function generateBarcode() {
+                // Clear previous code
+                qrCodeContainer.innerHTML = '';
+                qrCodeInstance = null; // Clear QR instance
+
+                const format = document.getElementById('barcode-format').value;
+                const value = document.getElementById('barcode-value').value;
+
+                try {
+                    // Create canvas element
+                    const canvas = document.createElement('canvas');
+                    qrCodeContainer.appendChild(canvas);
+
+                    JsBarcode(canvas, value, {
+                        format: format,
+                        lineColor: "#000000",
+                        width: 2,
+                        height: 100,
+                        displayValue: true
+                    });
+
+                    // Show download button
+                    downloadBtn.classList.remove('hidden');
+
+                    // Set qrCodeInstance to something truthy so download works (though download logic checks elements directly)
+                    qrCodeInstance = true;
+
+                } catch (error) {
+                    console.error("Barcode generation failed:", error);
+                    qrCodeContainer.innerHTML = '<span class="text-red-500 text-center">Error generating barcode. Check your input format.</span>';
+                    downloadBtn.classList.add('hidden');
+                }
+            }
+
+            // --- 5. Generate QR Code Visual ---
             function generateQRCode(text) {
                 // Clear previous QR code
                 qrCodeContainer.innerHTML = '';
@@ -287,7 +354,7 @@ FN:${name}`;
                 }
             }
             
-            // --- 5. Download Button Logic ---
+            // --- 6. Download Button Logic ---
             downloadBtn.addEventListener('click', () => {
                 if (!qrCodeInstance) return;
 
